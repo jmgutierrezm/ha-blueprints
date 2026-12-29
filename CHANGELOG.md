@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.3.0] - 2026-12-29
+
+### Añadido
+- `automation/sensores/sensor_movimiento_iluminacion.yaml`: Blueprint reutilizable para sensores de movimiento/ocupación/presencia que enciende luces al detectar y apaga tras un `delay` comandado por `input_number` al despejarse (`mode: restart`), con filtro opcional de modo (`auto`) y elevación solar.
+
 ## [2.2.0] - 2026-12-29
 
 ### Añadido
