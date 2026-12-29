@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [1.4.0] - 2026-12-29
+
+### Añadido
+- `automation/climatizacion/escenas_climatizacion.yaml`: Blueprint unificado para escenas de calefacción y climatización (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) con `hvac_mode` seleccionable (`heat`/`cool`), interruptor general `input_boolean` y helpers de temperatura por estancia.
+
 ## [1.3.0] - 2026-12-29
 
 ### Añadido
