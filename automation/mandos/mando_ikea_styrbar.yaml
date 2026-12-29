@@ -1,0 +1,223 @@
+blueprint:
+  name: Mando IKEA STYRBAR (iluminación, escenas y modos)
+  description: >-
+    Controla las luces, escenas y modo de iluminación de una estancia con un
+    mando IKEA STYRBAR (E2001/E2002) mediante entidades event.* estándar (sin
+    device_id). Pulsación corta: encender (modo manual), apagar (modo auto),
+    izquierda/derecha (ciclar escenas). Pulsación larga: subir/bajar brillo de
+    forma continua, izquierda (modo dormir), derecha (modo auto). (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2026.12.0"
+  input:
+    mando:
+      name: Botones del mando IKEA STYRBAR
+      icon: mdi:remote
+      input:
+        boton_encender:
+          name: Botón de encendido (arriba)
+          selector:
+            entity:
+              domain: event
+              device_class: button
+        boton_apagar:
+          name: Botón de apagado (abajo)
+          selector:
+            entity:
+              domain: event
+              device_class: button
+        boton_izquierda:
+          name: Botón izquierda
+          selector:
+            entity:
+              domain: event
+              device_class: button
+        boton_derecha:
+          name: Botón derecha
+          selector:
+            entity:
+              domain: event
+              device_class: button
+    iluminacion:
+      name: Iluminación y selectores de la estancia
+      icon: mdi:lightbulb-group
+      input:
+        luces:
+          name: Luces a controlar
+          description: Entidad, grupo o área de luces de la estancia.
+          selector:
+            target:
+              entity:
+                domain: light
+        selector_modo:
+          name: Selector de modo de iluminación
+          selector:
+            entity:
+              domain: input_select
+        selector_escenas:
+          name: Selector de escenas de iluminación
+          selector:
+            entity:
+              domain: input_select
+    ajustes:
+      name: Ajustes de regulación y nombres de modo
+      icon: mdi:cog
+      collapsed: true
+      input:
+        paso_brillo:
+          name: Paso de brillo al mantener pulsado (%)
+          default: 10
+          selector:
+            number:
+              min: 1
+              max: 50
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        opcion_manual:
+          name: Opción de modo manual
+          default: manual
+          selector:
+            text:
+        opcion_auto:
+          name: Opción de modo auto
+          default: auto
+          selector:
+            text:
+        opcion_dormir:
+          name: Opción de modo dormir
+          default: dormir
+          selector:
+            text:
+
+mode: restart
+max_exceeded: silent
+
+variables:
+  paso_brillo_pct: !input paso_brillo
+  modo_manual_option: !input opcion_manual
+  modo_auto_option: !input opcion_auto
+  modo_dormir_option: !input opcion_dormir
+
+triggers:
+  - trigger: button.pressed
+    target:
+      entity_id: !input boton_encender
+    id: encender
+  - trigger: button.pressed
+    target:
+      entity_id: !input boton_apagar
+    id: apagar
+  - trigger: button.held
+    target:
+      entity_id: !input boton_encender
+    options:
+      interval:
+        milliseconds: 400
+    id: subir_brillo
+  - trigger: button.held
+    target:
+      entity_id: !input boton_apagar
+    options:
+      interval:
+        milliseconds: 400
+    id: bajar_brillo
+  - trigger: button.pressed
+    target:
+      entity_id: !input boton_izquierda
+    id: escena_siguiente
+  - trigger: button.pressed
+    target:
+      entity_id: !input boton_derecha
+    id: escena_anterior
+  - trigger: button.held
+    target:
+      entity_id: !input boton_izquierda
+    id: modo_dormir
+  - trigger: button.held
+    target:
+      entity_id: !input boton_derecha
+    id: modo_auto
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: encender
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+          - action: input_select.select_option
+            target:
+              entity_id: !input selector_modo
+            data:
+              option: "{{ modo_manual_option }}"
+      - conditions:
+          - condition: trigger
+            id: apagar
+        sequence:
+          - action: light.turn_off
+            target: !input luces
+          - action: input_select.select_option
+            target:
+              entity_id: !input selector_modo
+            data:
+              option: "{{ modo_auto_option }}"
+      - conditions:
+          - condition: trigger
+            id: subir_brillo
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+            data:
+              brightness_step_pct: "{{ paso_brillo_pct | int(10) }}"
+      - conditions:
+          - condition: trigger
+            id: bajar_brillo
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+            data:
+              brightness_step_pct: "{{ -(paso_brillo_pct | int(10)) }}"
+      - conditions:
+          - condition: trigger
+            id: escena_siguiente
+        sequence:
+          - action: input_select.select_next
+            target:
+              entity_id: !input selector_escenas
+            data:
+              cycle: true
+      - conditions:
+          - condition: trigger
+            id: escena_anterior
+        sequence:
+          - action: input_select.select_previous
+            target:
+              entity_id: !input selector_escenas
+            data:
+              cycle: true
+      - conditions:
+          - condition: trigger
+            id: modo_dormir
+        sequence:
+          - action: light.turn_off
+            target: !input luces
+          - action: input_select.select_option
+            target:
+              entity_id: !input selector_modo
+            data:
+              option: "{{ modo_dormir_option }}"
+      - conditions:
+          - condition: trigger
+            id: modo_auto
+        sequence:
+          - action: light.turn_off
+            target: !input luces
+          - action: input_select.select_option
+            target:
+              entity_id: !input selector_modo
+            data:
+              option: "{{ modo_auto_option }}"

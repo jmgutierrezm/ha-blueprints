@@ -18,6 +18,7 @@ blueprints/
     ├── mecanismos/
     │   └── mecanismo_luz.yaml
     ├── mandos/
+    │   └── mando_ikea_styrbar.yaml
     └── sensores/
 ```
 
@@ -30,6 +31,7 @@ blueprints/
 | Mecanismo de iluminación | `mecanismos/mecanismo_luz.yaml` | `1.0.0` | Conmuta (`light.toggle`) luces, grupos o áreas al recibir una pulsación en el sensor de acción de un mecanismo. |
 | Modo de climatización | `climatizacion/modo_climatizacion.yaml` | `2.0.0` | Controla calefacción (solo calor) o climatización dual (calor/frío) en una sola automatización por estancia según `interruptor_calor` / `interruptor_frio`. |
 | Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `2.0.0` | Aplica escenas (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en sistemas de solo calor o duales calor/frío según `interruptor_calor` / `interruptor_frio`. |
+| Mando IKEA STYRBAR | `mandos/mando_ikea_styrbar.yaml` | `1.0.0` | Controla luces, brillo continuo, escenas y modos (`manual`, `auto`, `dormir`) mediante entidades `event.*` estándar (`button.pressed` / `button.held`, sin `device_id`). |
 
 ## Convenciones de versionado
 

@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.1.0] - 2026-12-29
+
+### Añadido
+- `automation/mandos/mando_ikea_styrbar.yaml`: Blueprint reutilizable para mandos IKEA STYRBAR (E2001/E2002) basado en entidades `event.*` estándar (`button.pressed` / `button.held`, HA 2026.12+, sin `device_id`) con regulación continua de brillo, cambio de escenas y modos de iluminación.
+
 ## [2.0.0] - 2026-12-29
 
 ### Cambiado (Breaking)
