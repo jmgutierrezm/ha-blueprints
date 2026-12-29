@@ -1,0 +1,149 @@
+blueprint:
+  name: Escenas de iluminación
+  description: >-
+    Aplica escenas de temperatura de color (blanca cálida, neutra o fría) o un
+    color por nombre al cambiar un selector de escenas, y cambia el selector de
+    modo de iluminación a manual. (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    estancia:
+      name: Entidades de la estancia
+      icon: mdi:lightbulb-group
+      input:
+        selector_escenas:
+          name: Selector de escenas de iluminación
+          description: input_select que dispara el cambio de escena.
+          selector:
+            entity:
+              domain: input_select
+        luces:
+          name: Luces a controlar
+          description: Entidad, grupo o área de luces sobre las que aplicar la escena.
+          selector:
+            target:
+              entity:
+                domain: light
+        selector_modo:
+          name: Selector de modo de iluminación
+          description: input_select que pasará a modo manual al aplicar la escena.
+          selector:
+            entity:
+              domain: input_select
+    parametros:
+      name: Helpers de temperatura e intensidad
+      icon: mdi:tune
+      input:
+        temp_luz_calida:
+          name: Temperatura luz cálida (K)
+          selector:
+            entity:
+              domain: input_number
+        temp_luz_neutra:
+          name: Temperatura luz neutra (K)
+          selector:
+            entity:
+              domain: input_number
+        temp_luz_fria:
+          name: Temperatura luz fría (K)
+          selector:
+            entity:
+              domain: input_number
+        intensidad_inicial:
+          name: Intensidad inicial (%)
+          selector:
+            entity:
+              domain: input_number
+    opciones:
+      name: Nombres de opciones de los selectores
+      icon: mdi:cog
+      collapsed: true
+      input:
+        opcion_calida:
+          name: Opción para blanca cálida
+          default: blanca cálida
+          selector:
+            text:
+        opcion_neutra:
+          name: Opción para blanca neutra
+          default: blanca neutra
+          selector:
+            text:
+        opcion_fria:
+          name: Opción para blanca fría
+          default: blanca fría
+          selector:
+            text:
+        opcion_modo_manual:
+          name: Opción de modo manual
+          default: manual
+          selector:
+            text:
+
+mode: restart
+max_exceeded: silent
+
+variables:
+  selector_escenas_entity: !input selector_escenas
+  temp_calida_entity: !input temp_luz_calida
+  temp_neutra_entity: !input temp_luz_neutra
+  temp_fria_entity: !input temp_luz_fria
+  intensidad_entity: !input intensidad_inicial
+  modo_manual_option: !input opcion_modo_manual
+
+triggers:
+  - trigger: state
+    entity_id: !input selector_escenas
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: !input selector_escenas
+            state: !input opcion_calida
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+            data:
+              color_temp_kelvin: "{{ states(temp_calida_entity) | int(2700) }}"
+              brightness_pct: "{{ states(intensidad_entity) | int(50) }}"
+      - conditions:
+          - condition: state
+            entity_id: !input selector_escenas
+            state: !input opcion_neutra
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+            data:
+              color_temp_kelvin: "{{ states(temp_neutra_entity) | int(4000) }}"
+              brightness_pct: "{{ states(intensidad_entity) | int(50) }}"
+      - conditions:
+          - condition: state
+            entity_id: !input selector_escenas
+            state: !input opcion_fria
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+            data:
+              color_temp_kelvin: "{{ states(temp_fria_entity) | int(6000) }}"
+              brightness_pct: "{{ states(intensidad_entity) | int(50) }}"
+    default:
+      - action: light.turn_on
+        target: !input luces
+        data:
+          color_name: "{{ states(selector_escenas_entity) }}"
+          brightness_pct: "{{ states(intensidad_entity) | int(50) }}"
+  - action: input_select.select_option
+    target:
+      entity_id: !input selector_modo
+    data:
+      option: "{{ modo_manual_option }}"

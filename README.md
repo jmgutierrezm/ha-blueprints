@@ -1,0 +1,30 @@
+# Home Assistant Blueprints
+
+Repositorio centralizado y versionado de blueprints de Home Assistant para reutilizar en las tres instalaciones (`3C`, `JRZ`, `PNLL`).
+
+## Estructura
+
+```text
+blueprints/
+├── README.md
+├── CHANGELOG.md
+└── automation/
+    ├── iluminacion/
+    │   └── escenas_iluminacion.yaml
+    ├── climatizacion/
+    ├── mecanismos/
+    ├── mandos/
+    └── sensores/
+```
+
+## Catálogo de Blueprints
+
+| Blueprint | Ruta en HA | Versión | Descripción |
+| :--- | :--- | :---: | :--- |
+| Escenas de iluminación | `iluminacion/escenas_iluminacion.yaml` | `1.0.0` | Aplica temperatura de color (cálida, neutra, fría) o color por nombre desde un `input_select` y pasa el modo de iluminación a manual. |
+
+## Convenciones de versionado
+
+- Se utiliza **versionado semántico** (`MAJOR.MINOR.PATCH`) con *tags* de Git (`v1.0.0`, `v1.1.0`, etc.) y registro en [CHANGELOG.md](./CHANGELOG.md).
+- **Compatibilidad:** nunca se renombran ni eliminan claves de `input` existentes en versiones `MINOR`/`PATCH`. Cualquier nuevo `input` lleva un valor `default:` para no romper automatizaciones ya desplegadas.
+- Cuando publiques este repositorio en GitHub, añade `source_url` a cada blueprint para habilitar la re-importación directa desde la interfaz de Home Assistant en cualquiera de las tres instalaciones.
