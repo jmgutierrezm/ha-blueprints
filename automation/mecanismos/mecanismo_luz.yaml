@@ -1,0 +1,54 @@
+blueprint:
+  name: Mecanismo de iluminación
+  description: >-
+    Conmuta (enciende/apaga) una luz, grupo o área al recibir una pulsación en
+    el sensor de acción de un mecanismo/interruptor. (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    mecanismo:
+      name: Entidades del mecanismo
+      icon: mdi:light-switch
+      input:
+        sensor_accion:
+          name: Sensor de acción del mecanismo
+          description: Sensor que reporta la pulsación del interruptor (por ejemplo, sensor.sonoff_*_action).
+          selector:
+            entity:
+              domain: sensor
+        luces:
+          name: Luces a conmutar
+          description: Entidad, grupo o área de luces sobre las que ejecutar light.toggle.
+          selector:
+            target:
+              entity:
+                domain: light
+    opciones:
+      name: Opciones del disparador
+      icon: mdi:cog
+      collapsed: true
+      input:
+        accion_pulsacion:
+          name: Estado de pulsación
+          description: Valor de estado del sensor que dispara la conmutación.
+          default: single
+          selector:
+            text:
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input sensor_accion
+    to: !input accion_pulsacion
+    not_from:
+      - unavailable
+      - unknown
+
+conditions: []
+
+actions:
+  - action: light.toggle
+    target: !input luces

@@ -13,6 +13,7 @@ blueprints/
     │   └── escenas_iluminacion.yaml
     ├── climatizacion/
     ├── mecanismos/
+    │   └── mecanismo_luz.yaml
     ├── mandos/
     └── sensores/
 ```
@@ -22,6 +23,7 @@ blueprints/
 | Blueprint | Ruta en HA | Versión | Descripción |
 | :--- | :--- | :---: | :--- |
 | Escenas de iluminación | `iluminacion/escenas_iluminacion.yaml` | `1.0.0` | Aplica temperatura de color (cálida, neutra, fría) o color por nombre desde un `input_select` y pasa el modo de iluminación a manual. |
+| Mecanismo de iluminación | `mecanismos/mecanismo_luz.yaml` | `1.0.0` | Conmuta (`light.toggle`) luces, grupos o áreas al recibir una pulsación en el sensor de acción de un mecanismo. |
 
 ## Convenciones de versionado
 

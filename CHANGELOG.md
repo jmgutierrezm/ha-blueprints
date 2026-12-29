@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [1.1.0] - 2026-12-29
+
+### Añadido
+- `automation/mecanismos/mecanismo_luz.yaml`: Blueprint reutilizable para mecanismos/interruptores de iluminación (`light.toggle` al recibir pulsación en `sensor.*_action`, con estado de pulsación personalizable y protección ante `unavailable`/`unknown`).
+
 ## [1.0.0] - 2026-12-29
 
 ### Añadido
