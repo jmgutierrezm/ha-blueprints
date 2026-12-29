@@ -1,0 +1,147 @@
+blueprint:
+  name: Modo de climatización
+  description: >-
+    Controla un climatizador o calefacción según un selector de modo (apagado,
+    dormir, auto, manual) y los helpers de temperatura de la estancia,
+    condicionado a un interruptor general (input_boolean). (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    estancia:
+      name: Entidades de la estancia
+      icon: mdi:thermostat
+      input:
+        selector_modo:
+          name: Selector de modo
+          description: input_select que dispara el cambio de modo (apagado, dormir, auto, manual).
+          selector:
+            entity:
+              domain: input_select
+        climatizador:
+          name: Climatizador / calefacción
+          description: Entidad, grupo o área de clima a controlar.
+          selector:
+            target:
+              entity:
+                domain: climate
+        interruptor_general:
+          name: Interruptor general de habilitación
+          description: input_boolean que debe estar encendido para aplicar los cambios de modo.
+          selector:
+            entity:
+              domain: input_boolean
+        hvac_mode:
+          name: Modo HVAC al encender
+          description: Modo de operación (heat para calefacción/bomba de calor, cool para aire acondicionado).
+          default: heat
+          selector:
+            select:
+              options:
+                - heat
+                - cool
+                - heat_cool
+                - auto
+                - dry
+                - fan_only
+    temperaturas:
+      name: Helpers de temperatura
+      icon: mdi:thermometer
+      input:
+        temp_dormir:
+          name: Temperatura en modo dormir
+          selector:
+            entity:
+              domain: input_number
+        temp_transito:
+          name: Temperatura en modo auto / manual
+          selector:
+            entity:
+              domain: input_number
+    opciones:
+      name: Nombres de opciones del selector
+      icon: mdi:cog
+      collapsed: true
+      input:
+        opcion_apagado:
+          name: Opción de apagado
+          default: apagado
+          selector:
+            text:
+        opcion_dormir:
+          name: Opción de dormir
+          default: dormir
+          selector:
+            text:
+        opcion_auto:
+          name: Opción de auto
+          default: auto
+          selector:
+            text:
+        opcion_manual:
+          name: Opción de manual
+          default: manual
+          selector:
+            text:
+
+mode: restart
+max_exceeded: silent
+
+variables:
+  temp_dormir_entity: !input temp_dormir
+  temp_transito_entity: !input temp_transito
+  hvac_mode_target: !input hvac_mode
+
+triggers:
+  - trigger: state
+    entity_id: !input selector_modo
+    not_from:
+      - unavailable
+      - unknown
+    not_to:
+      - unavailable
+      - unknown
+
+conditions:
+  - condition: state
+    entity_id: !input interruptor_general
+    state: "on"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: state
+            entity_id: !input selector_modo
+            state: !input opcion_apagado
+        sequence:
+          - action: climate.turn_off
+            target: !input climatizador
+      - conditions:
+          - condition: state
+            entity_id: !input selector_modo
+            state: !input opcion_dormir
+        sequence:
+          - action: climate.turn_on
+            target: !input climatizador
+          - action: climate.set_temperature
+            target: !input climatizador
+            data:
+              hvac_mode: "{{ hvac_mode_target }}"
+              temperature: "{{ states(temp_dormir_entity) | float(19) }}"
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: state
+                entity_id: !input selector_modo
+                state: !input opcion_auto
+              - condition: state
+                entity_id: !input selector_modo
+                state: !input opcion_manual
+        sequence:
+          - action: climate.turn_on
+            target: !input climatizador
+          - action: climate.set_temperature
+            target: !input climatizador
+            data:
+              hvac_mode: "{{ hvac_mode_target }}"
+              temperature: "{{ states(temp_transito_entity) | float(21) }}"

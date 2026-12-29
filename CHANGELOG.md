@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [1.2.0] - 2026-12-29
+
+### Añadido
+- `automation/climatizacion/modo_climatizacion.yaml`: Blueprint unificado para modos de climatización (calefacción Tado, aire acondicionado y bomba de calor Daikin/AirZone) con selector de `hvac_mode`, interruptor general `input_boolean` y helpers de temperatura por estancia.
+
 ## [1.1.0] - 2026-12-29
 
 ### Añadido
