@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.4.0] - 2026-12-29
+
+### Añadido
+- `automation/sensores/sensor_presencia_iluminacion.yaml`: Blueprint dedicado para sensores de presencia/ocupación con retardo de apagado comandado por `input_number` (`mode: restart`), filtro opcional de modo (`auto`) y elevación solar.
+
 ## [2.3.0] - 2026-12-29
 
 ### Añadido
