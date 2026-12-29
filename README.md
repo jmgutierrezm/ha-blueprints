@@ -28,8 +28,8 @@ blueprints/
 | Escenas de iluminación | `iluminacion/escenas_iluminacion.yaml` | `1.0.0` | Aplica temperatura de color (cálida, neutra, fría) o color por nombre desde un `input_select` y pasa el modo de iluminación a manual. |
 | Modo de iluminación | `iluminacion/modo_iluminacion.yaml` | `1.0.0` | Apaga las luces al pasar el selector a modo `dormir` y permite acciones opcionales al cambiar a `manual` o `auto`. |
 | Mecanismo de iluminación | `mecanismos/mecanismo_luz.yaml` | `1.0.0` | Conmuta (`light.toggle`) luces, grupos o áreas al recibir una pulsación en el sensor de acción de un mecanismo. |
-| Modo de climatización | `climatizacion/modo_climatizacion.yaml` | `1.0.0` | Controla calefacción, bomba de calor o aire acondicionado según un selector de modo (`apagado`, `dormir`, `auto`, `manual`) y un interruptor general `input_boolean`. |
-| Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `1.0.0` | Aplica temperaturas de consigna por escena (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en calefacción o climatización según un interruptor general `input_boolean`. |
+| Modo de climatización | `climatizacion/modo_climatizacion.yaml` | `2.0.0` | Controla calefacción (solo calor) o climatización dual (calor/frío) en una sola automatización por estancia según `interruptor_calor` / `interruptor_frio`. |
+| Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `2.0.0` | Aplica escenas (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en sistemas de solo calor o duales calor/frío según `interruptor_calor` / `interruptor_frio`. |
 
 ## Convenciones de versionado
 

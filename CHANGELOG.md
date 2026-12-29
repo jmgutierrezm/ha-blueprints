@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.0.0] - 2026-12-29
+
+### Cambiado (Breaking)
+- `automation/climatizacion/modo_climatizacion.yaml` y `automation/climatizacion/escenas_climatizacion.yaml`: sustituidos `interruptor_general` + `hvac_mode` por dos interruptores opcionales (`interruptor_calor` e `interruptor_frio`). Esto permite unificar aire acondicionado (`cool`) y bomba de calor (`heat`) en una sola automatización por estancia, manteniendo la compatibilidad con sistemas de solo calor (Tado).
+
 ## [1.4.0] - 2026-12-29
 
 ### Añadido

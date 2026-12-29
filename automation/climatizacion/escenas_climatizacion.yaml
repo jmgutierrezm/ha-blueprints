@@ -3,9 +3,9 @@ blueprint:
   description: >-
     Aplica temperaturas de consigna según un selector de escenas (viaje,
     ausencia, dormir, tránsito, estar) sobre una entidad de calefacción o
-    climatización, condicionado a un interruptor general (input_boolean).
-    Válido tanto para calefacción (heat) como para aire acondicionado (cool).
-    (v1.0.0)
+    climatización. Soporta sistemas de solo calor (Tado) o duales calor/frío
+    (bomba de calor + aire acondicionado) mediante interruptores generales
+    independientes. (v2.0.0)
   domain: automation
   homeassistant:
     min_version: "2024.10.0"
@@ -27,25 +27,20 @@ blueprint:
             target:
               entity:
                 domain: climate
-        interruptor_general:
-          name: Interruptor general de habilitación
-          description: input_boolean que debe estar encendido para aplicar las escenas.
+        interruptor_calor:
+          name: Interruptor general de calor (opcional)
+          description: input_boolean que habilita el modo calor (heat), p. ej. calefacción o bomba de calor.
+          default: ""
           selector:
             entity:
               domain: input_boolean
-        hvac_mode:
-          name: Modo HVAC
-          description: Modo de operación al aplicar la escena (heat para calefacción/bomba de calor, cool para aire acondicionado).
-          default: heat
+        interruptor_frio:
+          name: Interruptor general de frío (opcional)
+          description: input_boolean que habilita el modo frío (cool), p. ej. aire acondicionado.
+          default: ""
           selector:
-            select:
-              options:
-                - heat
-                - cool
-                - heat_cool
-                - auto
-                - dry
-                - fan_only
+            entity:
+              domain: input_boolean
     temperaturas:
       name: Helpers de temperatura por escena
       icon: mdi:thermometer
@@ -110,7 +105,18 @@ mode: restart
 max_exceeded: silent
 
 variables:
-  hvac_mode_target: !input hvac_mode
+  interruptor_calor_entity: !input interruptor_calor
+  interruptor_frio_entity: !input interruptor_frio
+  calor_activo: "{{ interruptor_calor_entity is string and interruptor_calor_entity | length > 0 and is_state(interruptor_calor_entity, 'on') }}"
+  frio_activo: "{{ interruptor_frio_entity is string and interruptor_frio_entity | length > 0 and is_state(interruptor_frio_entity, 'on') }}"
+  hvac_mode_activo: >-
+    {% if calor_activo %}
+      heat
+    {% elif frio_activo %}
+      cool
+    {% else %}
+      none
+    {% endif %}
   temp_viaje_entity: !input temp_viaje
   temp_ausencia_entity: !input temp_ausencia
   temp_dormir_entity: !input temp_dormir
@@ -128,9 +134,8 @@ triggers:
       - unknown
 
 conditions:
-  - condition: state
-    entity_id: !input interruptor_general
-    state: "on"
+  - condition: template
+    value_template: "{{ hvac_mode_activo in ['heat', 'cool'] }}"
 
 actions:
   - choose:
@@ -142,7 +147,7 @@ actions:
           - action: climate.set_temperature
             target: !input climatizador
             data:
-              hvac_mode: "{{ hvac_mode_target }}"
+              hvac_mode: "{{ hvac_mode_activo }}"
               temperature: "{{ states(temp_viaje_entity) | float(15) }}"
       - conditions:
           - condition: state
@@ -152,7 +157,7 @@ actions:
           - action: climate.set_temperature
             target: !input climatizador
             data:
-              hvac_mode: "{{ hvac_mode_target }}"
+              hvac_mode: "{{ hvac_mode_activo }}"
               temperature: "{{ states(temp_ausencia_entity) | float(17) }}"
       - conditions:
           - condition: state
@@ -162,7 +167,7 @@ actions:
           - action: climate.set_temperature
             target: !input climatizador
             data:
-              hvac_mode: "{{ hvac_mode_target }}"
+              hvac_mode: "{{ hvac_mode_activo }}"
               temperature: "{{ states(temp_dormir_entity) | float(19) }}"
       - conditions:
           - condition: state
@@ -172,7 +177,7 @@ actions:
           - action: climate.set_temperature
             target: !input climatizador
             data:
-              hvac_mode: "{{ hvac_mode_target }}"
+              hvac_mode: "{{ hvac_mode_activo }}"
               temperature: "{{ states(temp_transito_entity) | float(20) }}"
       - conditions:
           - condition: state
@@ -182,5 +187,5 @@ actions:
           - action: climate.set_temperature
             target: !input climatizador
             data:
-              hvac_mode: "{{ hvac_mode_target }}"
+              hvac_mode: "{{ hvac_mode_activo }}"
               temperature: "{{ states(temp_estar_entity) | float(21) }}"
