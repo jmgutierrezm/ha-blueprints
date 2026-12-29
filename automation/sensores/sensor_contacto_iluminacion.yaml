@@ -1,0 +1,137 @@
+blueprint:
+  name: Sensor de contacto e iluminación con retardo
+  description: >-
+    Enciende las luces de una estancia al abrir un sensor de contacto y, al
+    cerrarlo, espera el retardo indicado por un helper input_number antes de
+    apagarlas. Si el contacto vuelve a abrirse durante la espera, el apagado se
+    cancela (mode: restart). Permite filtrar opcionalmente por modo de
+    iluminación y elevación solar. (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    estancia:
+      name: Entidades de la estancia
+      icon: mdi:door-open
+      input:
+        sensor_contacto:
+          name: Sensor de contacto
+          description: Sensor binario de puerta, ventana o apertura.
+          selector:
+            entity:
+              domain: binary_sensor
+              device_class:
+                - door
+                - opening
+                - window
+                - garage_door
+        luces:
+          name: Luces a controlar
+          description: Entidad, grupo o área de luces de la estancia.
+          selector:
+            target:
+              entity:
+                domain: light
+        duracion_retardo:
+          name: Retardo de apagado (input_number)
+          description: Helper input_number que define el tiempo de espera tras cerrar el contacto.
+          selector:
+            entity:
+              domain: input_number
+    condiciones:
+      name: Condiciones y ajustes opcionales
+      icon: mdi:tune
+      collapsed: true
+      input:
+        unidad_retardo:
+          name: Unidad del helper de retardo
+          default: seconds
+          selector:
+            select:
+              options:
+                - seconds
+                - minutes
+        selector_modo:
+          name: Selector de modo de iluminación (opcional)
+          description: Si se indica, la automatización solo actuará cuando el selector esté en el modo activo.
+          default: ""
+          selector:
+            entity:
+              domain: input_select
+        opcion_modo_activo:
+          name: Opción de modo activo
+          default: auto
+          selector:
+            text:
+        solo_de_noche:
+          name: Encender solo con poca luz solar
+          description: Si se activa, solo enciende al abrir cuando la elevación del sol es inferior al umbral.
+          default: false
+          selector:
+            boolean:
+        elevacion_sol_max:
+          name: Elevación máxima del sol (°)
+          default: 5
+          selector:
+            number:
+              min: -20
+              max: 30
+              step: 1
+              unit_of_measurement: "°"
+              mode: slider
+
+mode: restart
+max_exceeded: silent
+
+variables:
+  duracion_entity: !input duracion_retardo
+  unidad_retardo_val: !input unidad_retardo
+  selector_modo_entity: !input selector_modo
+  modo_activo_option: !input opcion_modo_activo
+  solo_noche: !input solo_de_noche
+  elevacion_max: !input elevacion_sol_max
+
+triggers:
+  - trigger: state
+    entity_id: !input sensor_contacto
+    to: "on"
+    not_from:
+      - unavailable
+      - unknown
+    id: abierto
+  - trigger: state
+    entity_id: !input sensor_contacto
+    to: "off"
+    not_from:
+      - unavailable
+      - unknown
+    id: cerrado
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ not (selector_modo_entity is string and selector_modo_entity | length > 0)
+         or is_state(selector_modo_entity, modo_activo_option) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: abierto
+          - condition: template
+            value_template: >-
+              {{ not solo_noche
+                 or (state_attr('sun.sun', 'elevation') | float(0) < elevacion_max | float(5)) }}
+        sequence:
+          - action: light.turn_on
+            target: !input luces
+      - conditions:
+          - condition: trigger
+            id: cerrado
+        sequence:
+          - delay:
+              seconds: >-
+                {{ (states(duracion_entity) | float(60)
+                   * (60 if unidad_retardo_val == 'minutes' else 1)) | int }}
+          - action: light.turn_off
+            target: !input luces

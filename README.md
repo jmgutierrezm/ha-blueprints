@@ -20,6 +20,7 @@ blueprints/
     ├── mandos/
     │   └── mando_ikea_styrbar.yaml
     └── sensores/
+        └── sensor_contacto_iluminacion.yaml
 ```
 
 ## Catálogo de Blueprints
@@ -32,6 +33,7 @@ blueprints/
 | Modo de climatización | `climatizacion/modo_climatizacion.yaml` | `2.0.0` | Controla calefacción (solo calor) o climatización dual (calor/frío) en una sola automatización por estancia según `interruptor_calor` / `interruptor_frio`. |
 | Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `2.0.0` | Aplica escenas (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en sistemas de solo calor o duales calor/frío según `interruptor_calor` / `interruptor_frio`. |
 | Mando IKEA STYRBAR | `mandos/mando_ikea_styrbar.yaml` | `1.0.0` | Controla luces, brillo continuo, escenas y modos (`manual`, `auto`, `dormir`) mediante entidades `event.*` estándar (`button.pressed` / `button.held`, sin `device_id`). |
+| Sensor de contacto e iluminación | `sensores/sensor_contacto_iluminacion.yaml` | `1.0.0` | Enciende luces al abrir un sensor de contacto y las apaga tras el retardo de un `input_number` al cerrarlo (`mode: restart`), con filtro opcional de modo y elevación solar. |
 
 ## Convenciones de versionado
 
