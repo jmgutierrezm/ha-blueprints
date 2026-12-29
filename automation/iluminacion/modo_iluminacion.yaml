@@ -1,0 +1,102 @@
+blueprint:
+  name: Modo de iluminación
+  description: >-
+    Gestiona el cambio de modo de iluminación de una estancia (dormir, manual,
+    auto): apaga las luces al entrar en modo dormir y permite acciones
+    opcionales al pasar a manual o auto. (v1.0.0)
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    estancia:
+      name: Entidades de la estancia
+      icon: mdi:lightbulb-auto
+      input:
+        selector_modo:
+          name: Selector de modo de iluminación
+          description: input_select que controla el modo de iluminación de la estancia.
+          selector:
+            entity:
+              domain: input_select
+        luces:
+          name: Luces a controlar
+          description: Entidad, grupo o área de luces que se apagarán al entrar en modo dormir.
+          selector:
+            target:
+              entity:
+                domain: light
+    opciones:
+      name: Opciones y acciones adicionales
+      icon: mdi:cog
+      collapsed: true
+      input:
+        opcion_dormir:
+          name: Opción de modo dormir
+          default: dormir
+          selector:
+            text:
+        opcion_manual:
+          name: Opción de modo manual
+          default: manual
+          selector:
+            text:
+        opcion_auto:
+          name: Opción de modo auto
+          default: auto
+          selector:
+            text:
+        acciones_manual:
+          name: Acciones al pasar a manual (opcional)
+          default: []
+          selector:
+            action:
+        acciones_auto:
+          name: Acciones al pasar a auto (opcional)
+          default: []
+          selector:
+            action:
+
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input selector_modo
+    to: !input opcion_dormir
+    not_from:
+      - unavailable
+      - unknown
+    id: dormir
+  - trigger: state
+    entity_id: !input selector_modo
+    to: !input opcion_manual
+    not_from:
+      - unavailable
+      - unknown
+    id: manual
+  - trigger: state
+    entity_id: !input selector_modo
+    to: !input opcion_auto
+    not_from:
+      - unavailable
+      - unknown
+    id: auto
+
+conditions: []
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: dormir
+        sequence:
+          - action: light.turn_off
+            target: !input luces
+      - conditions:
+          - condition: trigger
+            id: manual
+        sequence: !input acciones_manual
+      - conditions:
+          - condition: trigger
+            id: auto
+        sequence: !input acciones_auto

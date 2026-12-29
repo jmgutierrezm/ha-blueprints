@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [1.3.0] - 2026-12-29
+
+### Añadido
+- `automation/iluminacion/modo_iluminacion.yaml`: Blueprint reutilizable de modo de iluminación (apaga luces en `dormir`, soporta acciones opcionales para `manual`/`auto` y protege ante reinicios `unavailable`/`unknown`).
+
 ## [1.2.0] - 2026-12-29
 
 ### Añadido
