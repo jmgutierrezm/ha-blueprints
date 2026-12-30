@@ -6,6 +6,7 @@ blueprint:
     sistemas de solo calor (Tado) o duales calor/frío (bomba de calor + aire
     acondicionado) mediante interruptores generales independientes. (v2.0.0)
   domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/climatizacion/modo_climatizacion.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:

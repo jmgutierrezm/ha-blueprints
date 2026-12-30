@@ -5,6 +5,7 @@ blueprint:
     auto): apaga las luces al entrar en modo dormir y permite acciones
     opcionales al pasar a manual o auto. (v1.0.0)
   domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/iluminacion/modo_iluminacion.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:

@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.4.1] - 2026-12-30
+
+### Cambiado
+- Añadido `source_url` de GitHub (`https://github.com/jmgutierrezm/ha-blueprints`) en los 9 blueprints para habilitar importación y re-importación directa desde cualquier instalación de Home Assistant.
+
 ## [2.4.0] - 2026-12-29
 
 ### Añadido

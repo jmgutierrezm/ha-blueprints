@@ -5,6 +5,7 @@ blueprint:
     color por nombre al cambiar un selector de escenas, y cambia el selector de
     modo de iluminación a manual. (v1.0.0)
   domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/iluminacion/escenas_iluminacion.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:

@@ -7,6 +7,7 @@ blueprint:
     izquierda/derecha (ciclar escenas). Pulsación larga: subir/bajar brillo de
     forma continua, izquierda (modo dormir), derecha (modo auto). (v1.0.0)
   domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/mandos/mando_ikea_styrbar.yaml
   homeassistant:
     min_version: "2026.12.0"
   input:

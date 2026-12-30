@@ -4,6 +4,7 @@ blueprint:
     Conmuta (enciende/apaga) una luz, grupo o área al recibir una pulsación en
     el sensor de acción de un mecanismo/interruptor. (v1.0.0)
   domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/mecanismos/mecanismo_luz.yaml
   homeassistant:
     min_version: "2024.10.0"
   input:

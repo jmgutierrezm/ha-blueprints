@@ -43,4 +43,4 @@ blueprints/
 
 - Se utiliza **versionado semántico** (`MAJOR.MINOR.PATCH`) con *tags* de Git (`v1.0.0`, `v1.1.0`, etc.) y registro en [CHANGELOG.md](./CHANGELOG.md).
 - **Compatibilidad:** nunca se renombran ni eliminan claves de `input` existentes en versiones `MINOR`/`PATCH`. Cualquier nuevo `input` lleva un valor `default:` para no romper automatizaciones ya desplegadas.
-- Cuando publiques este repositorio en GitHub, añade `source_url` a cada blueprint para habilitar la re-importación directa desde la interfaz de Home Assistant en cualquiera de las tres instalaciones.
+- Cada blueprint incluye su `source_url` en `https://github.com/jmgutierrezm/ha-blueprints`, lo que permite importarlos y re-importarlos directamente desde la interfaz de Home Assistant en cualquiera de las tres instalaciones (`3C`, `JRZ`, `PNLL`).
