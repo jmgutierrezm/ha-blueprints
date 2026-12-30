@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.6.0] - 2026-12-30
+
+### Mejorado (retrocompatible)
+- `automation/climatizacion/modo_climatizacion.yaml` y `automation/climatizacion/escenas_climatizacion.yaml` (`v2.1.0`): añadidos inputs opcionales `hvac_mode_calor` (defecto `heat`) y `hvac_mode_frio` (defecto `cool`) para soportar termostatos como Tuya que requieren `heat_cool`.
+
 ## [2.5.0] - 2026-12-30
 
 ### Añadido

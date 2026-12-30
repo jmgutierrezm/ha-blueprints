@@ -3,8 +3,9 @@ blueprint:
   description: >-
     Controla un climatizador o calefacción según un selector de modo (apagado,
     dormir, auto, manual) y los helpers de temperatura de la estancia. Soporta
-    sistemas de solo calor (Tado) o duales calor/frío (bomba de calor + aire
-    acondicionado) mediante interruptores generales independientes. (v2.0.0)
+    sistemas de solo calor (Tado/Tuya) o duales calor/frío (bomba de calor +
+    aire acondicionado) con modos HVAC personalizables (p. ej. heat o
+    heat_cool). (v2.1.0)
   domain: automation
   source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/climatizacion/modo_climatizacion.yaml
   homeassistant:
@@ -29,14 +30,14 @@ blueprint:
                 domain: climate
         interruptor_calor:
           name: Interruptor general de calor (opcional)
-          description: input_boolean que habilita el modo calor (heat), p. ej. calefacción o bomba de calor.
+          description: input_boolean que habilita el modo calor (p. ej. calefacción o bomba de calor).
           default: ""
           selector:
             entity:
               domain: input_boolean
         interruptor_frio:
           name: Interruptor general de frío (opcional)
-          description: input_boolean que habilita el modo frío (cool), p. ej. aire acondicionado.
+          description: input_boolean que habilita el modo frío (p. ej. aire acondicionado).
           default: ""
           selector:
             entity:
@@ -56,10 +57,32 @@ blueprint:
             entity:
               domain: input_number
     opciones:
-      name: Nombres de opciones del selector
+      name: Opciones de modos HVAC y nombres del selector
       icon: mdi:cog
       collapsed: true
       input:
+        hvac_mode_calor:
+          name: Modo HVAC para calor
+          description: Modo enviado cuando el interruptor de calor está activo (heat por defecto; heat_cool para termostatos que no soportan heat).
+          default: heat
+          selector:
+            select:
+              options:
+                - heat
+                - heat_cool
+                - auto
+        hvac_mode_frio:
+          name: Modo HVAC para frío
+          description: Modo enviado cuando el interruptor de frío está activo.
+          default: cool
+          selector:
+            select:
+              options:
+                - cool
+                - heat_cool
+                - auto
+                - dry
+                - fan_only
         opcion_apagado:
           name: Opción de apagado
           default: apagado
@@ -87,13 +110,15 @@ max_exceeded: silent
 variables:
   interruptor_calor_entity: !input interruptor_calor
   interruptor_frio_entity: !input interruptor_frio
+  modo_calor_val: !input hvac_mode_calor
+  modo_frio_val: !input hvac_mode_frio
   calor_activo: "{{ interruptor_calor_entity is string and interruptor_calor_entity | length > 0 and is_state(interruptor_calor_entity, 'on') }}"
   frio_activo: "{{ interruptor_frio_entity is string and interruptor_frio_entity | length > 0 and is_state(interruptor_frio_entity, 'on') }}"
   hvac_mode_activo: >-
     {% if calor_activo %}
-      heat
+      {{ modo_calor_val }}
     {% elif frio_activo %}
-      cool
+      {{ modo_frio_val }}
     {% else %}
       none
     {% endif %}
@@ -112,7 +137,7 @@ triggers:
 
 conditions:
   - condition: template
-    value_template: "{{ hvac_mode_activo in ['heat', 'cool'] }}"
+    value_template: "{{ hvac_mode_activo not in ['none', ''] }}"
 
 actions:
   - choose:
