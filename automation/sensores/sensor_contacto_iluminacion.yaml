@@ -1,15 +1,15 @@
 blueprint:
   name: Sensor de contacto e iluminación con retardo
   description: >-
-    Enciende las luces de una estancia al abrir un sensor de contacto y, al
-    cerrarlo, espera el retardo indicado por un helper input_number antes de
-    apagarlas. Si el contacto vuelve a abrirse durante la espera, el apagado se
-    cancela (mode: restart). Permite filtrar opcionalmente por modo de
-    iluminación y elevación solar. (v1.0.0)
+    Enciende las luces de una estancia (solo si están apagadas) al abrir un
+    sensor de contacto y, al cerrarlo, espera el retardo indicado por un helper
+    input_number antes de apagarlas. Si el contacto vuelve a abrirse durante la
+    espera, el apagado se cancela (mode: restart). Permite filtrar opcionalmente
+    por modo de iluminación y elevación solar. (v1.1.0)
   domain: automation
   source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/sensores/sensor_contacto_iluminacion.yaml
   homeassistant:
-    min_version: "2024.10.0"
+    min_version: "2026.7.0"
   input:
     estancia:
       name: Entidades de la estancia
@@ -119,6 +119,10 @@ actions:
       - conditions:
           - condition: trigger
             id: abierto
+          - condition: light.is_off
+            target: !input luces
+            options:
+              behavior: all
           - condition: template
             value_template: >-
               {{ not solo_noche

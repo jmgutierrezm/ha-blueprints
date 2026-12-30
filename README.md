@@ -38,9 +38,9 @@ blueprints/
 | Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `2.1.0` | Aplica escenas (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en sistemas de solo calor o duales calor/frío con `hvac_mode` configurable (`heat`, `heat_cool`, `cool`…). |
 | Mando IKEA STYRBAR | `mandos/mando_ikea_styrbar.yaml` | `1.0.0` | Controla luces, brillo continuo, escenas y modos (`manual`, `auto`, `dormir`) mediante entidades `event.*` estándar (`button.pressed` / `button.held`, sin `device_id`). |
 | Riego programado por calendario | `riego/riego_calendario.yaml` | `1.0.0` | Abre y cierra un circuito de riego según eventos de calendario (`start`/`end`), con interruptor general, notificaciones opcionales y control de humedad opcional. |
-| Sensor de contacto e iluminación | `sensores/sensor_contacto_iluminacion.yaml` | `1.0.0` | Enciende luces al abrir un sensor de contacto y las apaga tras el retardo de un `input_number` al cerrarlo (`mode: restart`), con filtro opcional de modo y elevación solar. |
-| Sensor de movimiento e iluminación | `sensores/sensor_movimiento_iluminacion.yaml` | `1.0.0` | Enciende luces al detectar movimiento y las apaga tras el retardo de un `input_number` al despejarse (`mode: restart`), con filtro opcional de modo y elevación solar. |
-| Sensor de presencia e iluminación | `sensores/sensor_presencia_iluminacion.yaml` | `1.0.0` | Enciende luces al detectar presencia y las apaga tras el retardo de un `input_number` al despejarse (`mode: restart`), con filtro opcional de modo y elevación solar. |
+| Sensor de contacto e iluminación | `sensores/sensor_contacto_iluminacion.yaml` | `1.1.0` | Enciende luces (solo si están apagadas) al abrir un sensor de contacto y las apaga tras el retardo de un `input_number` al cerrarlo (`mode: restart`), con filtro opcional de modo y elevación solar. |
+| Sensor de movimiento e iluminación | `sensores/sensor_movimiento_iluminacion.yaml` | `1.1.0` | Enciende luces (solo si están apagadas) al detectar movimiento y las apaga tras el retardo de un `input_number` al despejarse (`mode: restart`), con filtro opcional de modo y elevación solar. |
+| Sensor de presencia e iluminación | `sensores/sensor_presencia_iluminacion.yaml` | `1.1.0` | Enciende luces (solo si están apagadas) al detectar presencia y las apaga tras el retardo de un `input_number` al despejarse (`mode: restart`), con filtro opcional de modo y elevación solar. |
 
 ## Convenciones de versionado
 

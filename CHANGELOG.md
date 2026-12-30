@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.7.0] - 2026-12-30
+
+### Mejorado (retrocompatible)
+- `automation/sensores/sensor_contacto_iluminacion.yaml`, `sensor_movimiento_iluminacion.yaml` y `sensor_presencia_iluminacion.yaml` (`v1.1.0`): añadida condición nativa `light.is_off` (`behavior: all`) sobre el `target` de luces para que solo se ejecute `light.turn_on` si las luces están apagadas (mantiene la cancelación del retardo de apagado gracias a `mode: restart`).
+
 ## [2.6.0] - 2026-12-30
 
 ### Mejorado (retrocompatible)
