@@ -1,0 +1,163 @@
+blueprint:
+  name: Riego programado por calendario
+  description: >-
+    Abre y cierra un circuito de riego (switch o valve) según los eventos de un
+    calendario cuyo título coincida con el configurado, condicionado a un
+    interruptor general (input_boolean). Permite notificaciones al abrir/cerrar
+    el circuito y filtro opcional por sensor de humedad de tierra. (v1.0.0)
+  domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/riego/riego_calendario.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    riego:
+      name: Configuración de la zona de riego
+      icon: mdi:sprinkler-variant
+      input:
+        calendario:
+          name: Calendario de riego
+          description: Entidad de calendario donde se programan los riegos.
+          selector:
+            entity:
+              domain: calendar
+        nombre_evento:
+          name: Título del evento en el calendario
+          description: Nombre exacto del evento (no distingue mayúsculas/minúsculas), p. ej. entrada o patio.
+          selector:
+            text:
+        valvula:
+          name: Circuito / válvula de riego
+          description: Conmutador (switch) o válvula (valve) que abre y cierra el riego.
+          selector:
+            target:
+              entity:
+                domain:
+                  - switch
+                  - valve
+        interruptor_riego:
+          name: Interruptor general de riego
+          description: input_boolean que habilita o deshabilita el riego automático.
+          selector:
+            entity:
+              domain: input_boolean
+    notificaciones:
+      name: Notificaciones (opcional)
+      icon: mdi:bell-outline
+      input:
+        notificador:
+          name: Entidad de notificación (Telegram, etc.)
+          description: Entidad notify.* a la que enviar avisos al abrir y cerrar el circuito. Déjalo vacío para no notificar.
+          default: ""
+          selector:
+            entity:
+              domain: notify
+        nombre_zona:
+          name: Nombre legible de la zona (opcional)
+          description: Texto usado en el mensaje de notificación (si se deja vacío, usa el título del evento).
+          default: ""
+          selector:
+            text:
+        titulo_inicio:
+          name: Título al abrir el circuito
+          default: Riego iniciado
+          selector:
+            text:
+        titulo_fin:
+          name: Título al cerrar el circuito
+          default: Riego terminado
+          selector:
+            text:
+    humedad:
+      name: Control de humedad de tierra (opcional)
+      icon: mdi:water-percent
+      collapsed: true
+      input:
+        sensor_humedad:
+          name: Sensor de humedad de tierra (opcional)
+          description: Si se indica junto con la humedad máxima, solo riega cuando la humedad sea inferior al umbral.
+          default: ""
+          selector:
+            entity:
+              domain: sensor
+        humedad_maxima:
+          name: Humedad máxima permitida (input_number, opcional)
+          default: ""
+          selector:
+            entity:
+              domain: input_number
+
+mode: parallel
+max: 5
+max_exceeded: silent
+
+variables:
+  nombre_evento_target: !input nombre_evento
+  notificador_entity: !input notificador
+  nombre_zona_val: !input nombre_zona
+  zona_label: "{{ nombre_zona_val if (nombre_zona_val is string and nombre_zona_val | trim | length > 0) else nombre_evento_target }}"
+  titulo_inicio_val: !input titulo_inicio
+  titulo_fin_val: !input titulo_fin
+  sensor_humedad_entity: !input sensor_humedad
+  humedad_maxima_entity: !input humedad_maxima
+  tiene_notificador: "{{ notificador_entity is string and notificador_entity | length > 0 }}"
+  control_humedad_activo: >-
+    {{ sensor_humedad_entity is string and sensor_humedad_entity | length > 0
+       and humedad_maxima_entity is string and humedad_maxima_entity | length > 0 }}
+
+triggers:
+  - trigger: calendar
+    entity_id: !input calendario
+    event: start
+    id: inicio
+  - trigger: calendar
+    entity_id: !input calendario
+    event: end
+    id: fin
+
+conditions:
+  - condition: state
+    entity_id: !input interruptor_riego
+    state: "on"
+  - condition: template
+    value_template: >-
+      {{ (trigger.calendar_event.summary | default('') | trim | lower)
+         == (nombre_evento_target | trim | lower) }}
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: inicio
+          - condition: template
+            value_template: >-
+              {{ not control_humedad_activo
+                 or (states(sensor_humedad_entity) | float(0) < states(humedad_maxima_entity) | float(100)) }}
+        sequence:
+          - action: homeassistant.turn_on
+            target: !input valvula
+          - if:
+              - condition: template
+                value_template: "{{ tiene_notificador }}"
+            then:
+              - action: notify.send_message
+                target:
+                  entity_id: "{{ notificador_entity }}"
+                data:
+                  title: "{{ titulo_inicio_val }}"
+                  message: "Se ha abierto el circuito de riego: {{ zona_label }}."
+      - conditions:
+          - condition: trigger
+            id: fin
+        sequence:
+          - action: homeassistant.turn_off
+            target: !input valvula
+          - if:
+              - condition: template
+                value_template: "{{ tiene_notificador }}"
+            then:
+              - action: notify.send_message
+                target:
+                  entity_id: "{{ notificador_entity }}"
+                data:
+                  title: "{{ titulo_fin_val }}"
+                  message: "Se ha cerrado el circuito de riego: {{ zona_label }}."

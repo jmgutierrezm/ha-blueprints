@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.5.0] - 2026-12-30
+
+### Añadido
+- `automation/riego/riego_calendario.yaml`: Blueprint reutilizable de riego programado por calendario (triggers nativos `calendar` `start`/`end`, interruptor general `input_boolean`, notificaciones opcionales al abrir/cerrar circuito y control opcional de humedad de tierra).
+
 ## [2.4.1] - 2026-12-30
 
 ### Cambiado
