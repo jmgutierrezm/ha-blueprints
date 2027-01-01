@@ -14,7 +14,8 @@ blueprints/
     │   └── modo_iluminacion.yaml
     ├── climatizacion/
     │   ├── escenas_climatizacion.yaml
-    │   └── modo_climatizacion.yaml
+    │   ├── modo_climatizacion.yaml
+    │   └── presencia_climatizacion.yaml
     ├── mecanismos/
     │   └── mecanismo_luz.yaml
     ├── mandos/
@@ -36,6 +37,7 @@ blueprints/
 | Mecanismo de iluminación | `mecanismos/mecanismo_luz.yaml` | `1.0.0` | Conmuta (`light.toggle`) luces, grupos o áreas al recibir una pulsación en el sensor de acción de un mecanismo. |
 | Modo de climatización | `climatizacion/modo_climatizacion.yaml` | `2.1.0` | Controla calefacción (solo calor) o climatización dual (calor/frío) en una sola automatización por estancia según `interruptor_calor` / `interruptor_frio`, con `hvac_mode` configurable (`heat`, `heat_cool`, `cool`…). |
 | Escenas de climatización / calefacción | `climatizacion/escenas_climatizacion.yaml` | `2.1.0` | Aplica escenas (`viaje`, `ausencia`, `dormir`, `transito`, `estar`) en sistemas de solo calor o duales calor/frío con `hvac_mode` configurable (`heat`, `heat_cool`, `cool`…). |
+| Presencia y climatización / calefacción | `climatizacion/presencia_climatizacion.yaml` | `1.0.0` | Apaga climatizadores al quedar la casa vacía (salvo `*_sin_nadie_en_casa`) y los re-enciende en `transito` al llegar alguien si el interruptor general está activo. |
 | Mando IKEA STYRBAR | `mandos/mando_ikea_styrbar.yaml` | `1.0.0` | Controla luces, brillo continuo, escenas y modos (`manual`, `auto`, `dormir`) mediante entidades `event.*` estándar (`button.pressed` / `button.held`, sin `device_id`). |
 | Riego programado por calendario | `riego/riego_calendario.yaml` | `1.0.0` | Abre y cierra un circuito de riego según eventos de calendario (`start`/`end`), con interruptor general, notificaciones opcionales y control de humedad opcional. |
 | Sensor de contacto e iluminación | `sensores/sensor_contacto_iluminacion.yaml` | `1.1.0` | Enciende luces (solo si están apagadas) al abrir un sensor de contacto y las apaga tras el retardo de un `input_number` al cerrarlo (`mode: restart`), con filtro opcional de modo y elevación solar. |

@@ -1,0 +1,233 @@
+blueprint:
+  name: Presencia y climatización / calefacción
+  description: >-
+    Apaga los climatizadores o termostatos cuando no queda nadie en casa (salvo
+    que esté activo un interruptor de climatización sin nadie en casa) y los
+    vuelve a encender en la escena de llegada (p. ej. tránsito) cuando alguien
+    regresa, siempre que el interruptor general de calor o frío esté activo.
+    También reacciona al activar o desactivar el interruptor sin nadie en casa.
+    (v1.0.0)
+  domain: automation
+  source_url: https://github.com/jmgutierrezm/ha-blueprints/blob/main/automation/climatizacion/presencia_climatizacion.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    presencia:
+      name: Presencia y climatizadores
+      icon: mdi:home-account
+      input:
+        entidad_presencia:
+          name: Entidad de presencia
+          description: Grupo de familia o persona que indica si hay alguien en casa (home / not_home).
+          selector:
+            entity:
+              domain:
+                - group
+                - person
+        climatizadores:
+          name: Climatizadores / termostatos
+          description: Entidades de clima que se apagarán al salir y se encenderán al volver.
+          selector:
+            target:
+              entity:
+                domain: climate
+        interruptor_calor:
+          name: Interruptor general de calor (opcional)
+          description: input_boolean que habilita el modo calor (p. ej. calefacción o bomba de calor).
+          default: ""
+          selector:
+            entity:
+              domain: input_boolean
+        interruptor_frio:
+          name: Interruptor general de frío (opcional)
+          description: input_boolean que habilita el modo frío (p. ej. aire acondicionado).
+          default: ""
+          selector:
+            entity:
+              domain: input_boolean
+        sin_nadie_en_casa:
+          name: Interruptor(es) de climatización sin nadie en casa
+          description: Uno o más input_boolean que permiten mantener o precalentar la climatización aunque no haya nadie en casa.
+          selector:
+            entity:
+              domain: input_boolean
+              multiple: true
+    escenas:
+      name: Selectores de escena (opcional)
+      icon: mdi:thermostat-auto
+      collapsed: true
+      input:
+        selectores_escena:
+          name: Selectores de escena a actualizar
+          description: Entidades input_select de escenas que pasarán a ausencia al salir y a tránsito al llegar.
+          default: []
+          selector:
+            entity:
+              domain: input_select
+              multiple: true
+        escena_ausencia:
+          name: Escena al salir de casa
+          default: ausencia
+          selector:
+            text:
+        escena_llegada:
+          name: Escena al volver a casa
+          default: transito
+          selector:
+            text:
+    opciones:
+      name: Opciones de modos HVAC
+      icon: mdi:cog
+      collapsed: true
+      input:
+        hvac_mode_calor:
+          name: Modo HVAC para calor
+          default: heat
+          selector:
+            select:
+              options:
+                - heat
+                - heat_cool
+                - auto
+        hvac_mode_frio:
+          name: Modo HVAC para frío
+          default: cool
+          selector:
+            select:
+              options:
+                - cool
+                - heat_cool
+                - auto
+                - dry
+                - fan_only
+
+mode: restart
+max_exceeded: silent
+
+variables:
+  entidad_presencia_id: !input entidad_presencia
+  interruptor_calor_entity: !input interruptor_calor
+  interruptor_frio_entity: !input interruptor_frio
+  sin_nadie_entities: !input sin_nadie_en_casa
+  selectores_escena_list: !input selectores_escena
+  modo_calor_val: !input hvac_mode_calor
+  modo_frio_val: !input hvac_mode_frio
+  calor_activo: "{{ interruptor_calor_entity is string and interruptor_calor_entity | length > 0 and is_state(interruptor_calor_entity, 'on') }}"
+  frio_activo: "{{ interruptor_frio_entity is string and interruptor_frio_entity | length > 0 and is_state(interruptor_frio_entity, 'on') }}"
+  hvac_mode_activo: >-
+    {% if calor_activo %}
+      {{ modo_calor_val }}
+    {% elif frio_activo %}
+      {{ modo_frio_val }}
+    {% else %}
+      none
+    {% endif %}
+  hay_alguien: "{{ is_state(entidad_presencia_id, 'home') }}"
+  sin_nadie_activo: "{{ expand(sin_nadie_entities) | selectattr('state', 'eq', 'on') | list | length > 0 }}"
+
+triggers:
+  - trigger: state
+    entity_id: !input entidad_presencia
+    from: "home"
+    not_to:
+      - unavailable
+      - unknown
+    id: salida
+  - trigger: state
+    entity_id: !input entidad_presencia
+    to: "home"
+    not_from:
+      - unavailable
+      - unknown
+    id: llegada
+  - trigger: state
+    entity_id: !input sin_nadie_en_casa
+    to: "on"
+    not_from:
+      - unavailable
+      - unknown
+    id: sin_nadie_on
+  - trigger: state
+    entity_id: !input sin_nadie_en_casa
+    to: "off"
+    not_from:
+      - unavailable
+      - unknown
+    id: sin_nadie_off
+
+conditions:
+  - condition: template
+    value_template: "{{ hvac_mode_activo not in ['none', ''] }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id: salida
+              - condition: trigger
+                id: sin_nadie_off
+          - condition: template
+            value_template: "{{ (not hay_alguien) and (not sin_nadie_activo) }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ selectores_escena_list | length > 0 }}"
+            then:
+              - action: input_select.select_option
+                target:
+                  entity_id: !input selectores_escena
+                data:
+                  option: !input escena_ausencia
+              - delay:
+                  seconds: 2
+          - action: climate.turn_off
+            target: !input climatizadores
+      - conditions:
+          - condition: trigger
+            id: llegada
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ sin_nadie_activo }}"
+            then:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: !input sin_nadie_en_casa
+          - action: climate.turn_on
+            target: !input climatizadores
+          - action: climate.set_hvac_mode
+            target: !input climatizadores
+            data:
+              hvac_mode: "{{ hvac_mode_activo }}"
+          - if:
+              - condition: template
+                value_template: "{{ selectores_escena_list | length > 0 }}"
+            then:
+              - action: input_select.select_option
+                target:
+                  entity_id: !input selectores_escena
+                data:
+                  option: !input escena_llegada
+      - conditions:
+          - condition: trigger
+            id: sin_nadie_on
+          - condition: template
+            value_template: "{{ not hay_alguien }}"
+        sequence:
+          - action: climate.turn_on
+            target: !input climatizadores
+          - action: climate.set_hvac_mode
+            target: !input climatizadores
+            data:
+              hvac_mode: "{{ hvac_mode_activo }}"
+          - if:
+              - condition: template
+                value_template: "{{ selectores_escena_list | length > 0 }}"
+            then:
+              - action: input_select.select_option
+                target:
+                  entity_id: !input selectores_escena
+                data:
+                  option: !input escena_llegada

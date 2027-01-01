@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes en los blueprints de este repositorio se documentan aquí.
 
+## [2.8.0] - 2027-01-02
+
+### Añadido
+- `automation/climatizacion/presencia_climatizacion.yaml` (`v1.0.0`): Blueprint reutilizable de presencia para calefacción y climatización dual (calor/frío). Apaga los climatizadores al quedar la casa vacía (actualizando opcionalmente los selectores de escena a `ausencia`), los vuelve a encender en `transito` al llegar alguien si el interruptor general está activo, y respeta los interruptores `*_sin_nadie_en_casa`.
+
 ## [2.7.0] - 2026-12-30
 
 ### Mejorado (retrocompatible)
